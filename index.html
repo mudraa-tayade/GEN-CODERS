@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnifTern AI | Enterprise Fraud Intelligence</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+/* ================= LIGHT MODE BASE ================= */
+
+body.light{
+background:#f5f5f5!important;
+color:black!important;
+}
+
+body.light .glass{
+background:rgba(0,0,0,0.05)!important;
+}
+
+body.light .custom-input,
+body.light .custom-textarea{
+background:white!important;
+color:black!important;
+}
+
+body.light nav{
+background:#ffffffdd!important;
+}
+
+/* ================= RESULT MODAL ================= */
+
+body.light #resultsModal .bg-\[\#050505\]{
+background:white!important;
+}
+
+body.light #resultsModal{
+color:black!important;
+}
+
+/* background ring */
+body.light svg circle:first-child{
+stroke:#ddd!important;
+}
+
+/* ================= THEME ICON ================= */
+
+#themeIcon{
+color:white;
+font-size:22px;
+}
+
+body.light #themeIcon{
+color:black!important;
+}
+
+/* ================= COLOR REMAP (RESULTS) ================= */
+
+body.light #scoreRing[style*="red"]{
+stroke:#b00000!important;
+}
+
+body.light #riskLabel[style*="red"]{
+color:#b00000!important;
+}
+
+body.light #scoreRing[style*="yellow"]{
+stroke:#b58900!important;
+}
+
+body.light #riskLabel[style*="yellow"]{
+color:#b58900!important;
+}
+
+body.light #scoreRing[style*="lime"]{
+stroke:#0a8f08!important;
+}
+
+body.light #riskLabel[style*="lime"]{
+color:#0a8f08!important;
+}
+
+/* ================= PAGE BACKGROUND ================= */
+
+body{
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+}
+
+</style>
+
+</head>
+
+<body class="min-h-screen flex flex-col bg-[#050505] text-white">
+
+<nav class="p-6 flex justify-between items-center border-b border-white/10 sticky top-0 bg-[#050505]/90 backdrop-blur-xl z-50">
+
+<div class="flex items-center gap-3 cursor-pointer">
+<div class="logo-box">
+<i class="fa-solid fa-shield-halved text-black text-xl"></i>
+</div>
+<h1 class="text-2xl font-bold tracking-tighter">GEN - <span class="cyber-gradient">AI</span></h1>
+</div>
+
+<div class="flex gap-6 items-center">
+
+<button onclick="openAuth('login')" class="nav-link">SIGN IN</button>
+<button onclick="openAuth('signup')" class="nav-link">SIGN UP</button>
+
+<button onclick="toggleTheme()" class="nav-link text-xl">
+<i id="themeIcon" class="fa-solid fa-moon"></i>
+</button>
+
+</div>
+
+</nav>
+
+<main class="container mx-auto px-6 py-20 grid lg:grid-cols-2 gap-16 items-center">
+
+<div class="space-y-10">
+
+<h2 class="text-6xl md:text-8xl font-black leading-[0.9] tracking-tighter">
+NEURAL <br> SCAM <span class="text-gray-600">DEFENSE.</span>
+</h2>
+
+<p class="text-xl text-gray-400 max-w-lg leading-relaxed font-light">
+Advanced NLP based system to detect fake job & internship offers.
+</p>
+</div>
+
+<div class="relative">
+
+<div class="glass p-10 relative overflow-hidden border-white/5">
+
+<textarea id="jobInput" class="custom-textarea mb-6" placeholder="Paste suspicious content here..."></textarea>
+
+<div class="grid grid-cols-2 gap-6 mb-6">
+<input id="urlInput" type="text" class="custom-input" placeholder="company.com">
+<input id="emailInput" type="text" class="custom-input" placeholder="hr@company.com">
+</div>
+
+<input type="file" id="pdfInput" accept="application/pdf" class="custom-input mb-6">
+
+<button id="analyzeBtn" class="w-full py-5 bg-white text-black font-black text-xs uppercase tracking-[0.3em] rounded-xl">
+EXECUTE SCAN
+</button>
+
+<button onclick="openLinkedIn()"
+class="w-full mt-3 py-4 border border-cyan-400 text-cyan-400">
+Open LinkedIn Jobs
+</button>
+
+<button onclick="verifyRecruiter()"
+class="w-full mt-3 py-4 border border-yellow-400 text-yellow-400">
+Verify Recruiter Authenticity (LinkedIn)
+</button>
+
+
+
+</div>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+</div>
+
+</main>
+
+<!-- RESULTS MODAL -->
+
+<div id="resultsModal" class="fixed inset-0 z-[100] flex items-center justify-center p-6 hidden">
+<div class="absolute inset-0 bg-black/98 backdrop-blur-3xl"></div>
+
+<div class="glass w-full max-w-3xl relative z-10 p-1 border-white/5">
+
+<div class="bg-[#050505] rounded-[22px] p-12">
+
+<h3 class="text-4xl font-black italic mb-6">Scan Complete</h3>
+
+<div class="flex gap-16 items-center mb-12">
+
+<div class="relative w-56 h-56 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle cx="112" cy="112" r="100" stroke="currentColor" stroke-width="4" fill="transparent"/>
+<circle id="scoreRing" cx="112" cy="112" r="100" stroke="currentColor" stroke-width="12" fill="transparent"
+stroke-dasharray="502.6" stroke-dashoffset="502.6"/>
+</svg>
+
+<div class="absolute">
+<span id="scoreCircle" class="text-7xl font-black italic">0%</span>
+</div>
+</div>
+
+<div class="flex-1">
+<div id="riskLabel" class="text-3xl font-black italic mb-6">Analyzing...</div>
+<div id="findingsList" class="space-y-3 max-h-48 overflow-y-auto pr-4 custom-scrollbar"></div>
+</div>
+
+</div>
+
+<button onclick="resultsModal.classList.add('hidden')" class="w-full py-5 bg-cyan-500 text-black font-black text-xs uppercase tracking-widest">
+Close
+</button>
+
+</div>
+</div>
+</div>
+
+<!-- AUTH MODAL -->
+
+<div id="authModal" class="fixed inset-0 hidden z-[300] flex items-center justify-center">
+<div class="absolute inset-0 bg-black/95"></div>
+
+<div class="glass p-10 w-full max-w-md relative z-10">
+
+<h2 id="authTitle" class="text-3xl font-black mb-6">Sign In</h2>
+
+<input id="authName" class="custom-input mb-4 hidden" placeholder="Full Name">
+<input id="authEmail" class="custom-input mb-4" placeholder="Email">
+<input id="authPassword" type="password" class="custom-input mb-6" placeholder="Password">
+
+<button onclick="submitAuth()" class="w-full py-4 bg-cyan-500 text-black font-black mb-4">
+CONTINUE
+</button>
+
+<p class="text-sm text-center cursor-pointer" onclick="switchAuth()">Switch Sign In / Sign Up</p>
+
+</div>
+</div>
+
+<script>
+
+const authModal=document.getElementById("authModal");
+let authMode="login";
+
+function openAuth(mode){
+authMode=mode;
+authModal.classList.remove("hidden");
+updateAuth();
+}
+
+function switchAuth(){
+authMode=authMode==="login"?"signup":"login";
+updateAuth();
+}
+
+function updateAuth(){
+document.getElementById("authTitle").innerText=authMode==="login"?"Sign In":"Sign Up";
+document.getElementById("authName").classList.toggle("hidden",authMode==="login");
+}
+
+function submitAuth(){
+alert(authMode.toUpperCase()+" successful (frontend demo)");
+authModal.classList.add("hidden");
+}
+
+/* THEME */
+
+function toggleTheme(){
+document.body.classList.toggle("light");
+const icon=document.getElementById("themeIcon");
+icon.className=document.body.classList.contains("light")
+?"fa-solid fa-sun"
+:"fa-solid fa-moon";
+}
+
+/* RESET BEFORE EVERY SCAN */
+
+function resetResults(){
+scoreCircle.innerText="0%";
+riskLabel.innerText="Analyzing...";
+findingsList.innerHTML="";
+scoreRing.style.strokeDashoffset="502.6";
+}
+
+pdfInput.addEventListener("change",resetResults);
+analyzeBtn.addEventListener("click",resetResults);
+
+</script>
+
+<!-- ✅ ADDED ONLY THIS LINE -->
+<script src="script.js"></script>
+
+<script src="https://cdn.botpress.cloud/webchat/v3.5/inject.js"></script>
+<script src="https://files.bpcontent.cloud/2026/01/29/20/20260129200721-9K1YZYEY.js" defer></script>
+
+</body>
+</html>

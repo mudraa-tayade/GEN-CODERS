@@ -1,0 +1,9 @@
+flask
+flask-cors
+joblib
+numpy
+scikit-learn
+PyPDF2
+pytesseract
+pdf2image
+opencv-python-headless
